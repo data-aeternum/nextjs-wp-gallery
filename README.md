@@ -1,20 +1,34 @@
-# nextjs-wp-artworks: CS55.13 Assignment 13
+# nextjs-wp-gallery: CS55.13 Assignment 14
 
-Clone of my Assignment 12 app ([nextjs-wp-rest](https://github.com/data-aeternum/nextjs-wp-rest)).
-The home page and dynamic route now render an **Artwork** custom post type whose
-custom fields come from a **custom SQL query** in my WordPress child theme.
+Final version of my headless WordPress + Next.js app (continues
+[nextjs-wp-artworks](https://github.com/data-aeternum/nextjs-wp-artworks)).
+Three WordPress custom post types, each with its own Secure Custom Fields field
+group, are served by three custom SQL queries and rendered as linked lists and
+dynamically-routed detail pages.
 
-- WordPress site (Pantheon): https://dev-full-stack-project-awesome.pantheonsite.io/
-- Custom endpoint: https://dev-full-stack-project-awesome.pantheonsite.io/wp-json/twentytwentyfive-child/v1/artworks
-  (append an ID, e.g. `/artworks/15`, for a single artwork)
-- Custom post type `artwork`, registered in the child theme's `functions.php`
-- Secure Custom Fields field group "Artwork Details": `artist`, `year_created`, `medium`, `museum`, `description`
-- The endpoint's callback uses the global `$wpdb` object to `INNER JOIN` `wp_posts` with
-  `wp_postmeta` on post ID, then `GROUP BY` + `MAX(CASE ...)` turns each field's meta row
-  into its own column, giving one JSON object per artwork
-- Child theme source: `wordpress/twentytwentyfive-child/` (`style.css` + `functions.php`)
-- Data layer: `lib/data.js` uses the Node `got` module (`getAllIds`, `getSortedList`, `getData`)
-- Pages: `pages/index.js` (artwork list, oldest first) and `pages/[id].js` (one artwork per dynamic route)
+## WordPress (Pantheon)
+
+- Site: https://dev-full-stack-project-awesome.pantheonsite.io/
+- Custom post types (registered in the child theme's `functions.php`) and their fields:
+  - `artwork`: artist, year_created, medium, museum, description
+  - `artist`: nationality, birth_year, death_year, movement
+  - `museum`: city, country, year_established, collection_focus
+- Three REST endpoints, each backed by its own `$wpdb` query that `INNER JOIN`s
+  `wp_posts` with `wp_postmeta` and uses `WHERE p.post_type = '<type>'` (no "post" or "page" rows):
+  - https://dev-full-stack-project-awesome.pantheonsite.io/wp-json/twentytwentyfive-child/v1/artworks
+  - https://dev-full-stack-project-awesome.pantheonsite.io/wp-json/twentytwentyfive-child/v1/artists
+  - https://dev-full-stack-project-awesome.pantheonsite.io/wp-json/twentytwentyfive-child/v1/museums
+  (append `/<id>` for one post)
+- Child theme source: `wordpress/twentytwentyfive-child/`
+
+## Next.js
+
+- `lib/data.js`: the Node `got` module fetches each endpoint (`getAllIds`, `getSortedList`, `getData`, plus helpers that cross-link artworks, artists and museums)
+- `pages/index.js`: three lists of linked titles, one per post type
+- `pages/artworks`, `pages/artists`, `pages/museums`: an `index.js` list page and an `[id].js` detail page each
+- Post content (HTML from the WordPress editor) is rendered with `dangerouslySetInnerHTML`
+- **Incremental Static Regeneration:** every page's `getStaticProps` returns `revalidate: 60`, and `getStaticPaths` uses `fallback: 'blocking'`, so edits appear within a minute and new posts get pages on their first visit, without a redeploy
+- Custom styling in `styles/global.css`: custom color palette, two Google Fonts (Playfair Display + Source Sans 3 via `next/font`), responsive grid that stacks on tablets and phones
 
 ```bash
 npm install

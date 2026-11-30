@@ -4,55 +4,61 @@ import Head from 'next/head';
 import Link from 'next/link';
 // Import the shared site layout and its title.
 import Layout, { siteTitle } from '../components/layout';
-// Import the data function that reads the WordPress custom REST API endpoint.
+// Import the reusable linked list of titles.
+import TitleList from '../components/titleList';
+// Import the data function that reads the WordPress custom REST API endpoints.
 import { getSortedList } from '../lib/data';
-// Import reusable typography styles.
-import utilStyles from '../styles/utils.module.css';
-// Import page-specific homepage styles.
-import styles from '../styles/Home.module.css';
 
-// Run at build time: fetch the sorted artwork list from WordPress via GOT.
+// Run at build time, then again in the background at most once every
+// 60 seconds (Incremental Static Regeneration), so new or edited WordPress
+// content appears without a redeploy.
 export async function getStaticProps() {
-  const allData = await getSortedList();
+  const artworks = await getSortedList('artworks');
+  const artists = await getSortedList('artists');
+  const museums = await getSortedList('museums');
   return {
     props: {
-      allData,
+      artworks,
+      artists,
+      museums,
     },
+    revalidate: 60,
   };
 }
 
-// Render the homepage content.
-export default function Home({ allData }) {
+// The three sections shown on the home page, one per custom post type.
+const sections = [
+  { key: 'artworks', heading: 'Artworks' },
+  { key: 'artists', heading: 'Artists' },
+  { key: 'museums', heading: 'Museums' },
+];
+
+// Render the homepage: an introduction and three lists of linked titles.
+export default function Home(props) {
   return (
-    <Layout home>
+    <Layout>
       <Head>
         <title>{siteTitle}</title>
       </Head>
-      <section className={`${utilStyles.headingMd} ${styles.intro}`}>
-        <p>Hello, I'm Tad MacPherson, wishing I was in Maui right now!</p>
+      <section className="hero">
+        <h1>A small gallery of great works</h1>
         <p>
-          The artworks below are an "Artwork" custom post type with custom
-          fields, delivered as JSON by a{' '}
-          <a href="https://dev-full-stack-project-awesome.pantheonsite.io/wp-json/twentytwentyfive-child/v1/artworks">
-            custom REST API endpoint
-          </a>{' '}
-          that runs a custom SQL query in my WordPress child theme.
+          Hello, I'm Tad MacPherson, wishing I was in Maui right now! Every
+          artwork, artist and museum below is a WordPress custom post type with
+          its own custom fields, delivered as JSON by a custom SQL query in my
+          WordPress child theme.
         </p>
       </section>
-      <section className={`${utilStyles.headingMd} ${utilStyles.padding1px}`}>
-        <h2 className={utilStyles.headingLg}>Artworks</h2>
-        <ul className={utilStyles.list}>
-          {allData.map(({ id, name, artist, year }) => (
-            <li className={utilStyles.listItem} key={id}>
-              <Link href={`/${id}`}>{name}</Link>
-              <br />
-              <small className={utilStyles.lightText}>
-                {artist} · {year}
-              </small>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="columns">
+        {sections.map(({ key, heading }) => (
+          <section className="card" key={key}>
+            <h2>
+              <Link href={`/${key}`}>{heading}</Link>
+            </h2>
+            <TitleList items={props[key]} basePath={key} />
+          </section>
+        ))}
+      </div>
     </Layout>
   );
 }
