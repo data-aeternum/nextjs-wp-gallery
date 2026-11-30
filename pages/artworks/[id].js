@@ -47,6 +47,7 @@ export default function Artwork({ itemData, artistLink, museumLink }) {
           <figure className="artwork-image">
             <Image
               src={itemData.image_url}
+              unoptimized
               alt={itemData.post_title}
               width={1280}
               height={960}

@@ -13,7 +13,7 @@ export default function TitleList({ items, basePath }) {
         <li key={id} className={image ? 'has-thumb' : ''}>
           {image && (
             <Link href={`/${basePath}/${id}`} className="thumb" tabIndex={-1} aria-hidden="true">
-              <Image src={image} alt="" fill sizes="64px" />
+              <Image src={image} alt="" fill sizes="64px" unoptimized />
             </Link>
           )}
           <span>
