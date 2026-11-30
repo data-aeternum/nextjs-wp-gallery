@@ -183,7 +183,44 @@ a:hover {
   font-size: 0.9rem;
 }
 
+/* Thumbnails beside artwork titles */
+.title-list li.has-thumb {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.thumb {
+  position: relative;
+  flex: 0 0 64px;
+  height: 64px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.thumb img {
+  object-fit: cover;
+}
+
 /* ---------- Detail pages ---------- */
+.artwork-image {
+  margin: 0 0 24px;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(35, 32, 28, 0.12);
+}
+
+.artwork-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
 .detail {
   max-width: 760px;
 }

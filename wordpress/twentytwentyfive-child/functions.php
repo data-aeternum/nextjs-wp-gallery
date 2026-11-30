@@ -174,10 +174,17 @@ function get_artworks_via_sql( $request ) {
 			MAX( CASE WHEN pm.meta_key = 'year_created' THEN pm.meta_value END ) AS year_created,
 			MAX( CASE WHEN pm.meta_key = 'medium'       THEN pm.meta_value END ) AS medium,
 			MAX( CASE WHEN pm.meta_key = 'museum'       THEN pm.meta_value END ) AS museum,
-			MAX( CASE WHEN pm.meta_key = 'description'  THEN pm.meta_value END ) AS description
+			MAX( CASE WHEN pm.meta_key = 'description'  THEN pm.meta_value END ) AS description,
+			MAX( img.meta_value ) AS image_file
 		FROM {$wpdb->posts} AS p
 		INNER JOIN {$wpdb->postmeta} AS pm
 			ON p.ID = pm.post_id
+		-- The featured image: the post's _thumbnail_id meta row holds the ID of an
+		-- attachment post, whose _wp_attached_file meta row holds the file path.
+		LEFT JOIN {$wpdb->postmeta} AS thumb
+			ON thumb.post_id = p.ID AND thumb.meta_key = '_thumbnail_id'
+		LEFT JOIN {$wpdb->postmeta} AS img
+			ON img.post_id = thumb.meta_value AND img.meta_key = '_wp_attached_file'
 		WHERE p.post_type = 'artwork'
 			AND p.post_status = 'publish'
 	";
@@ -238,7 +245,7 @@ function get_museums_via_sql( $request ) {
 /**
  * Shared finish for the three queries: optionally narrow to one ID (passed
  * through $wpdb->prepare() to protect against SQL injection), group the meta
- * rows into one row per post, sort by title, and return JSON.
+ * rows into one row per post, sort by title, build image URLs, and return JSON.
  */
 function run_gallery_query( $sql, $request, $label ) {
 	global $wpdb;
@@ -250,6 +257,18 @@ function run_gallery_query( $sql, $request, $label ) {
 	$sql .= ' GROUP BY p.ID, p.post_title, p.post_name, p.post_date, p.post_content ORDER BY p.post_title ASC';
 
 	$results = $wpdb->get_results( $sql, ARRAY_A );
+
+	// Turn a stored image file path into a full https:// URL in the uploads folder.
+	$uploads = wp_get_upload_dir();
+	foreach ( $results as &$row ) {
+		if ( array_key_exists( 'image_file', $row ) ) {
+			$row['image_url'] = $row['image_file']
+				? set_url_scheme( $uploads['baseurl'], 'https' ) . '/' . $row['image_file']
+				: null;
+			unset( $row['image_file'] );
+		}
+	}
+	unset( $row );
 
 	if ( empty( $results ) ) {
 		return new WP_Error( 'no_' . $label, 'There are no ' . $label . ' to display', array( 'status' => 404 ) );

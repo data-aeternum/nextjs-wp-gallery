@@ -19,6 +19,7 @@ dynamically-routed detail pages.
   - https://dev-full-stack-project-awesome.pantheonsite.io/wp-json/twentytwentyfive-child/v1/artists
   - https://dev-full-stack-project-awesome.pantheonsite.io/wp-json/twentytwentyfive-child/v1/museums
   (append `/<id>` for one post)
+- Artwork images are WordPress featured images (public-domain scans from Wikimedia Commons); the artworks query adds two LEFT JOINs (`_thumbnail_id` -> `_wp_attached_file`) to return an `image_url`
 - Child theme source: `wordpress/twentytwentyfive-child/`
 
 ## Next.js

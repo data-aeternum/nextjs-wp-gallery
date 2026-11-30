@@ -43,10 +43,9 @@ export default function Home(props) {
       <section className="hero">
         <h1>A small gallery of great works</h1>
         <p>
-          Hello, I'm Tad MacPherson, wishing I was in Maui right now! Every
-          artwork, artist and museum below is a WordPress custom post type with
-          its own custom fields, delivered as JSON by a custom SQL query in my
-          WordPress child theme.
+          Every artwork, artist and museum below is a WordPress custom post
+          type with its own custom fields, delivered as JSON by a custom SQL
+          query in my WordPress child theme.
         </p>
       </section>
       <div className="columns">

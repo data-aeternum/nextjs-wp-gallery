@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import Image from 'next/image';
 import Link from 'next/link';
 import Layout from '../../components/layout';
 import { getAllIds, getData, findByTitle } from '../../lib/data';
@@ -42,6 +43,18 @@ export default function Artwork({ itemData, artistLink, museumLink }) {
       <article className="detail">
         <p className="eyebrow">Artwork</p>
         <h1>{itemData.post_title}</h1>
+        {itemData.image_url && (
+          <figure className="artwork-image">
+            <Image
+              src={itemData.image_url}
+              alt={itemData.post_title}
+              width={1280}
+              height={960}
+              sizes="(max-width: 800px) 100vw, 760px"
+              priority
+            />
+          </figure>
+        )}
         <dl className="fields">
           <div>
             <dt>Artist</dt>
